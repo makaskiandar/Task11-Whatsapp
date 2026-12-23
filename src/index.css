@@ -1,0 +1,13 @@
+@import "tailwindcss";
+html,body,#root{height:100%;margin:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:#111b21}
+button{cursor:pointer}
+.field{width:100%;border:1px solid #d1d7db;border-radius:8px;padding:10px 12px;background:#fff}
+.btn{width:100%;background:#008069;color:#fff;border-radius:24px;padding:11px;font-weight:600}
+
+:root{--bg:#fff;--panel:#f0f2f5;--hover:#f5f6f6;--tx:#111b21;--sub:#667781;--bd:#e2e6e9;--out:#d9fdd3;--in:#fff;--chat:#efeae2}
+:root[data-theme=dark]{--bg:#111b21;--panel:#202c33;--hover:#2a3942;--tx:#e9edef;--sub:#8696a0;--bd:#2a3942;--out:#005c4b;--in:#202c33;--chat:#0b141a;color-scheme:dark}
+body{color:var(--tx)}
+.wall{background-color:var(--chat);background-image:radial-gradient(rgba(128,128,128,.18) 1.5px,transparent 1.5px);background-size:22px 22px}
+.ib{padding:8px;border-radius:999px;color:var(--sub);display:inline-flex}.ib:hover{background:var(--hover)}
+.sticker{font-size:64px;line-height:1.2;filter:drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 2px white) drop-shadow(0 -2px white) drop-shadow(0 3px 3px #0004)}
