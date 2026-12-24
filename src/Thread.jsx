@@ -2,51 +2,78 @@ import {useEffect,useRef,useState} from 'react'
 import {
   Video,Phone,ArrowLeft,Smile,SmilePlus,
   Sticker as StickerIcon,Paperclip,SendHorizontal,
-  Check,CheckCheck,FileText,LoaderCircle,X
+  Check,CheckCheck,FileText,LoaderCircle,X,
+  Clock,Heart,Cat,Apple,Flower2,Search,Plus
 } from 'lucide-react'
+
 import Menu from './Menu'
 import {db,D,call,upload,Permission as P,Role} from './api'
 import {Avatar,useMedia} from './ui'
 
-const EMOJI = `
-😀 😃 😄 😁 😆 😅 😂 🤣 🥹 🥲
-☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘
-😋 😛 😜 🤪 😎 🤩 🥳 🫠 🤭 🫢
-🤫 🤔 🫡 😴 🥱 😪 😵‍💫 🥺 😢 😭
-😤 😠 😡 🤬 😱 😳 🫣 🥴 🤯 🥸
-😏 😒 😔 😩 😫 😬 🤨 🧐 😮‍💨 🥱
-❤️ 🩷 🧡 💛 💚 🩵 💙 💜 🤎 🖤
-🤍 💔 ❤️‍🔥 💕 💞 💓 💗 💖 💘 💝
-👋 🤚 ✋ 👌 ✌️ 🤞 🫰 🤟 🤘 🤙
-👍 👎 👏 🙌 🫶 🙏 💪 🤝 🫂 💅
-🌸 🌷 🌹 🌺 🌻 🌼 🪷 🪻 💐 🦋
-✨ ⭐ 🌟 💫 🌙 ☀️ 🌈 ☁️ ❄️ 🔥
-🐱 🐶 🐰 🐻 🐼 🐨 🐹 🦊 🐥 🐧
-🐈 🐇 🦄 🦢 🐣 🐾 🐝 🐬 🐢 🦩
-🍓 🍒 🍑 🍉 🥑 🍕 🍔 🍟 🍩 🧁
-🍫 🍪 🍰 🍦 ☕ 🧋 🍵 🎀 🎁 🎉
-💯 👀 💀 🤡 👻 🪩 🎧 🎶 🕊️ 🧸
-🪞 💎 🕯️ 🪄 🛍️ 📸 💌 🧿 🪐 🎨
-`.trim().split(/\s+/)
+const CATEGORIES = [
+  {
+    name:'Smileys',
+    icon:Smile,
+    emojis:`😀 😃 😄 😁 😆 😅 😂 🤣 🥹 🥲
+    ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘
+    😋 😛 😜 🤪 😎 🤩 🥳 🫠 🤭 🫢
+    🤫 🤔 🫡 😴 🥱 😪 😵‍💫 🥺 😢 😭
+    😤 😠 😡 🤬 😱 😳 🫣 🥴 🤯 🥸
+    😏 😒 😔 😩 😫 😬 🤨 🧐 😮‍💨`
+  },
+  {
+    name:'Hearts',
+    icon:Heart,
+    emojis:`❤️ 🩷 🧡 💛 💚 🩵 💙 💜 🤎 🖤
+    🤍 💔 ❤️‍🔥 💕 💞 💓 💗 💖 💘 💝`
+  },
+  {
+    name:'Gestures',
+    icon:Heart,
+    emojis:`👋 🤚 ✋ 👌 ✌️ 🤞 🫰 🤟 🤘 🤙
+    👍 👎 👏 🙌 🫶 🙏 💪 🤝 🫂 💅`
+  },
+  {
+    name:'Nature',
+    icon:Flower2,
+    emojis:`🌸 🌷 🌹 🌺 🌻 🌼 🪷 🪻 💐 🦋
+    ✨ ⭐ 🌟 💫 🌙 ☀️ 🌈 ☁️ ❄️ 🔥`
+  },
+  {
+    name:'Animals',
+    icon:Cat,
+    emojis:`🐱 🐶 🐰 🐻 🐼 🐨 🐹 🦊 🐥 🐧
+    🐈 🐇 🦄 🦢 🐣 🐾 🐝 🐬 🐢 🦩`
+  },
+  {
+    name:'Food',
+    icon:Apple,
+    emojis:`🍓 🍒 🍑 🍉 🥑 🍕 🍔 🍟 🍩 🧁
+    🍫 🍪 🍰 🍦 ☕ 🧋 🍵 🍿`
+  },
+  {
+    name:'Objects',
+    icon:StickerIcon,
+    emojis:`🎀 🎁 🎉 💯 👀 💀 🤡 👻 🪩 🎧
+    🎶 🕊️ 🧸 🪞 💎 🕯️ 🪄 🛍️ 📸 💌 🧿 🪐 🎨`
+  }
+]
 
 const STICKERS = [
-  '🥹🫶','😭💗','😎🔥','🐱🎀',
-  '🐻🍯','🐰🌸','😂💀','🥺👉👈',
-  '🦋✨','🌙⭐','☕🤎','🍓🎀',
-  '🧸💜','😴💤','🥳🎉','😏🔥',
-  '🐼🤍','🐥💛','💐🩷','🌷✨',
-  '😤💢','🤡💀','👀🍿','🙈💗',
-  '💅✨','👑💖','🫂💕','🍒💋',
-  '🌈☁️','🥰🌹','🫠🔥','🐶🦴',
-  '🐱💌','🐻🎀','🦊🍂','🐹🍪',
-  '🌸🦋','🍰🩷','🧋✨','☁️🪽',
-  '🌙🪐','🧸🍓','🦄🌈','🐈‍⬛🌙',
-  '💖✨','🥹🌷','🐧❄️','🪷🤍',
-  '😈🖤','🤭🎀','😌☕','😭🫂'
+  '🥹','🫶','😭','💗','😎','🔥','🐱','🎀',
+  '🐻','🍯','🐰','🌸','😂','💀','🥺','👉',
+  '👈','🦋','✨','🌙','⭐','☕','🤎','🍓',
+  '🧸','💜','😴','💤','🥳','🎉','😏','🐼',
+  '🤍','🐥','💛','💐','🩷','🌷','😤','💢',
+  '🤡','👀','🍿','🙈','💅','👑','💖','🫂',
+  '💕','🍒','💋','🌈','☁️','🥰','🌹','🫠',
+  '🐶','🦴','💌','🦊','🍂','🐹','🍪','🍰',
+  '🧋','🪽','🪐','🦄','🐈‍⬛','🐧','❄️',
+  '🪷','😈','🤭','😌','😮‍💨','🌺','🪻','🕊️'
 ]
 
 const Sticker = ({e}) => (
-  <div className="sticker text-4xl sm:text-5xl leading-relaxed">
+  <div className="text-5xl sm:text-6xl leading-none">
     {e}
   </div>
 )
@@ -54,7 +81,11 @@ const Sticker = ({e}) => (
 function Media({m}){
   const url=useMedia(m.fileId)
 
-  if(!url)return <div className="p-3 text-sm text-[var(--sub)]">Loading…</div>
+  if(!url)return (
+    <div className="p-3 text-sm text-[var(--sub)]">
+      Loading…
+    </div>
+  )
 
   if(m.type==='video')return (
     <video src={url} controls className="max-h-72 rounded"/>
@@ -62,7 +93,8 @@ function Media({m}){
 
   if(m.type==='file')return (
     <a href={url} download={m.text} className="underline break-all">
-      <FileText className="inline mr-1" size={18}/>{m.text}
+      <FileText className="inline mr-1" size={18}/>
+      {m.text}
     </a>
   )
 
@@ -70,7 +102,7 @@ function Media({m}){
     <img
       src={url}
       alt={m.type}
-      className={m.type==='sticker'?'w-32':'max-h-72 rounded'}
+      className={m.type==='sticker'?'w-24 sm:w-28':'max-h-72 rounded'}
     />
   )
 }
@@ -82,14 +114,208 @@ function Saved({id,onClick}){
     <button
       type="button"
       onClick={onClick}
-      className="aspect-square grid place-items-center"
+      className="aspect-square grid place-items-center rounded-lg hover:bg-white/5"
     >
       <img
         src={url}
         alt="sticker"
-        className="w-full max-w-20 h-20 object-contain"
+        className="w-full h-full max-w-16 max-h-16 object-contain"
       />
     </button>
+  )
+}
+
+function Picker({
+  panel,setPanel,setText,saved,makeSticker,send
+}){
+  const [category,setCategory]=useState(0)
+  const [search,setSearch]=useState('')
+  const [recent,setRecent]=useState([])
+  const scrollRef=useRef(null)
+
+  const isEmoji=panel==='emoji'
+  const categories=[
+    {name:'Recent',icon:Clock},
+    ...CATEGORIES
+  ]
+
+  const allEmojis=CATEGORIES.flatMap(c=>
+    c.emojis.trim().split(/\s+/)
+  )
+
+  const currentEmojis=search
+    ? CATEGORIES.filter(c=>
+        c.name.toLowerCase().includes(search.toLowerCase())
+      ).flatMap(c=>c.emojis.trim().split(/\s+/))
+    : category===0
+      ? recent.length?recent:allEmojis.slice(0,40)
+      : CATEGORIES[category-1].emojis.trim().split(/\s+/)
+
+  const visibleStickers=search
+    ? STICKERS.filter(e=>e.includes(search))
+    : STICKERS
+
+  function addEmoji(e){
+    setText(t=>t+e)
+    setRecent(prev=>[e,...prev.filter(x=>x!==e)].slice(0,40))
+  }
+
+  function changePanel(p){
+    setPanel(p)
+    setSearch('')
+    setCategory(0)
+  }
+
+  return (
+    <div
+      className="
+        absolute bottom-[70px] left-2 sm:left-4 z-30
+        w-[min(390px,calc(100%-16px))]
+        bg-[#202c33] text-[#e9edef]
+        rounded-2xl shadow-2xl
+        border border-white/10 overflow-hidden
+      "
+    >
+      {/* Category bar */}
+      <div className="flex items-center gap-1 px-3 pt-3 pb-2">
+        <div className="flex flex-1 items-center gap-1 overflow-x-auto">
+          {categories.map(({name,icon:Icon},i)=>(
+            <button
+              key={name}
+              type="button"
+              title={name}
+              onClick={()=>{
+                setCategory(i)
+                setSearch('')
+                scrollRef.current?.scrollTo({top:0})
+              }}
+              className={`relative shrink-0 p-2 rounded-lg
+                ${category===i
+                  ?'text-[#00a884]'
+                  :'text-[#aebac1] hover:bg-white/5'}`}
+            >
+              <Icon size={19}/>
+              {category===i&&(
+                <span className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full bg-[#00a884]"/>
+              )}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={()=>setPanel('')}
+          aria-label="Close picker"
+          className="p-2 rounded-full text-[#aebac1] hover:bg-white/10"
+        >
+          <X size={18}/>
+        </button>
+      </div>
+
+      {/* Search */}
+      <div className="px-3 pb-3">
+        <div className="flex items-center gap-2 rounded-full border border-[#00a884] px-3 py-2">
+          <Search size={18} className="text-[#aebac1] shrink-0"/>
+          <input
+            value={search}
+            onChange={e=>setSearch(e.target.value)}
+            placeholder={isEmoji?'Search emoji':'Search stickers'}
+            className="w-full min-w-0 bg-transparent outline-none text-sm placeholder:text-[#aebac1]"
+          />
+          {search&&(
+            <button type="button" onClick={()=>setSearch('')}>
+              <X size={16}/>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Scrollable content */}
+      <div
+        ref={scrollRef}
+        className="h-[min(280px,40vh)] overflow-y-auto px-3 pb-3"
+      >
+        {isEmoji?(
+          <div className="grid grid-cols-8 gap-1">
+            {currentEmojis.map((e,i)=>(
+              <button
+                key={`${e}-${i}`}
+                type="button"
+                onClick={()=>addEmoji(e)}
+                className="aspect-square grid place-items-center rounded-lg text-xl hover:bg-white/10 active:scale-90"
+              >
+                {e}
+              </button>
+            ))}
+          </div>
+        ):(
+          <div className="grid grid-cols-5 gap-2">
+            {!search&&(
+              <label className="aspect-square rounded-xl border border-[#54656f] flex flex-col items-center justify-center gap-1 text-xs text-[#aebac1] cursor-pointer hover:bg-white/5">
+                <Plus size={22}/>
+                Create
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={makeSticker}
+                />
+              </label>
+            )}
+
+            {saved.map(id=>(
+              <Saved
+                key={id}
+                id={id}
+                onClick={()=>send({
+                  type:'sticker',fileId:id
+                }).catch(()=>{})}
+              />
+            ))}
+
+            {visibleStickers.map(e=>(
+              <button
+                key={e}
+                type="button"
+                onClick={()=>send({
+                  type:'sticker',text:e
+                }).catch(()=>{})}
+                className="aspect-square grid place-items-center rounded-lg hover:bg-white/10 active:scale-95 transition-transform"
+              >
+                <Sticker e={e}/>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Bottom tabs */}
+      <div className="flex justify-center border-t border-white/10 py-2">
+        <div className="flex items-center rounded-full border border-white/10 overflow-hidden">
+          <button
+            type="button"
+            title="Emojis"
+            onClick={()=>changePanel('emoji')}
+            className={`px-5 py-1.5 ${
+              isEmoji?'bg-[#005c4b] text-white':'text-[#aebac1]'
+            }`}
+          >
+            <Smile size={19}/>
+          </button>
+
+          <button
+            type="button"
+            title="Stickers"
+            onClick={()=>changePanel('sticker')}
+            className={`px-5 py-1.5 ${
+              !isEmoji?'bg-[#005c4b] text-white':'text-[#aebac1]'
+            }`}
+          >
+            <StickerIcon size={19}/>
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -108,6 +334,7 @@ export default function Thread({me,peer,msgs,blocked,back}){
 
   const end=useRef()
   const typed=useRef(0)
+  const pickerRef=useRef(null)
 
   useEffect(()=>{
     end.current?.scrollIntoView()
@@ -223,7 +450,7 @@ export default function Thread({me,peer,msgs,blocked,back}){
   const soon=()=>alert('Feature not available right now.')
 
   return (
-    <main className="flex-1 min-w-0 min-h-0 flex flex-col wall">
+    <main className="relative flex-1 min-w-0 min-h-0 flex flex-col wall">
 
       {/* Chat Header */}
       <header className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 bg-[var(--panel)]">
@@ -250,7 +477,10 @@ export default function Thread({me,peer,msgs,blocked,back}){
       </header>
 
       {/* Messages */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
+      <div
+        onClick={()=>panel&&setPanel('')}
+        className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3"
+      >
         {msgs.map(m=>{
           const mine=m.from===me.$id
           const r=Object.values(JSON.parse(m.reactions||'{}'))
@@ -335,88 +565,17 @@ export default function Thread({me,peer,msgs,blocked,back}){
         </p>
       ):(
         <>
-          {/* Emoji Panel */}
-          {panel==='emoji'&&(
-            <div className="bg-[var(--in)] border-t border-[var(--sub)]/20 shrink-0">
-              <div className="flex items-center justify-between px-4 py-2">
-                <span className="font-semibold text-sm">😊 Emojis</span>
-
-                <button
-                  type="button"
-                  onClick={()=>setPanel('')}
-                  aria-label="Close emojis"
-                  className="p-1.5 rounded-full hover:bg-[var(--panel)]"
-                >
-                  <X size={18}/>
-                </button>
-              </div>
-
-              <div className="max-h-40 sm:max-h-52 md:max-h-60 overflow-y-auto px-2 sm:px-3 pb-3">
-                <div className="grid grid-cols-6 min-[380px]:grid-cols-7 sm:grid-cols-10 lg:grid-cols-14 gap-1">
-                  {EMOJI.map((e,i)=>(
-                    <button
-                      type="button"
-                      key={`${e}-${i}`}
-                      onClick={()=>setText(t=>t+e)}
-                      className="aspect-square grid place-items-center text-xl sm:text-2xl rounded-lg hover:bg-[var(--panel)] active:scale-90 transition-transform"
-                    >
-                      {e}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Sticker Panel */}
-          {panel==='sticker'&&(
-            <div className="bg-[var(--in)] border-t border-[var(--sub)]/20 shrink-0">
-              <div className="flex items-center justify-between px-4 py-2">
-                <span className="font-semibold text-sm">🎀 Stickers</span>
-
-                <button
-                  type="button"
-                  onClick={()=>setPanel('')}
-                  aria-label="Close stickers"
-                  className="p-1.5 rounded-full hover:bg-[var(--panel)]"
-                >
-                  <X size={18}/>
-                </button>
-              </div>
-
-              <div className="max-h-44 sm:max-h-56 md:max-h-64 overflow-y-auto px-3 pb-3">
-                <div className="grid grid-cols-3 min-[380px]:grid-cols-4 sm:grid-cols-5 lg:grid-cols-7 gap-2">
-                  <label className="aspect-square border-2 border-dashed border-[var(--sub)] rounded-2xl flex flex-col items-center justify-center text-sm cursor-pointer">
-                    <span className="text-2xl">＋</span>
-                    Create
-                    <input
-                      type="file"
-                      accept="image/*"
-                      hidden
-                      onChange={makeSticker}
-                    />
-                  </label>
-
-                  {STICKERS.map(e=>(
-                    <button
-                      type="button"
-                      key={e}
-                      onClick={()=>send({type:'sticker',text:e}).catch(()=>{})}
-                      className="aspect-square min-w-0 grid place-items-center rounded-2xl bg-[var(--panel)] hover:scale-105 active:scale-95 transition-transform"
-                    >
-                      <Sticker e={e}/>
-                    </button>
-                  ))}
-
-                  {saved.map(id=>(
-                    <Saved
-                      key={id}
-                      id={id}
-                      onClick={()=>send({type:'sticker',fileId:id}).catch(()=>{})}
-                    />
-                  ))}
-                </div>
-              </div>
+          {/* Floating WhatsApp-style picker */}
+          {panel&&(
+            <div ref={pickerRef}>
+              <Picker
+                panel={panel}
+                setPanel={setPanel}
+                setText={setText}
+                saved={saved}
+                makeSticker={makeSticker}
+                send={send}
+              />
             </div>
           )}
 
